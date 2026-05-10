@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Informasi Stok Bahan Ajar</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(135deg, #06b6d4, #0891b2, #164e63);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+}
+
+.container{
+    width:100%;
+    max-width:1200px;
+}
+
+.title{
+    text-align:center;
+    color:white;
+    margin-bottom:30px;
+}
+
+.title h1{
+    font-size:32px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+    gap:25px;
+}
+
+.card{
+    background: rgba(255,255,255,0.15);
+    border:1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.2);
+    color:white;
+}
+
+.card img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:15px;
+    margin-bottom:15px;
+}
+
+.item{
+    margin-bottom:12px;
+    padding:10px;
+    background:rgba(255,255,255,0.08);
+    border-radius:10px;
+}
+
+.item span{
+    font-weight:bold;
+}
+
+.button-area{
+    margin-top:30px;
+    text-align:center;
+}
+
+button{
+    padding:15px 25px;
+    border:none;
+    border-radius:15px;
+    background:white;
+    color:#0072ff;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+}
+
+.form-box{
+    margin-top:30px;
+    background: rgba(255,255,255,0.15);
+    padding:20px;
+    border-radius:20px;
+    display:none;
+}
+
+.form-box input{
+    width:100%;
+    padding:12px;
+    margin-bottom:12px;
+    border:none;
+    border-radius:10px;
+}
+
+@media(max-width:768px){
+    .title h1{
+        font-size:24px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="title">
+        <h1>Informasi Stok Bahan Ajar</h1>
+        <p>Pergudangan Data Bahan Ajar</p>
+    </div>
+
+    <div class="grid" id="stokContainer"></div>
+
+    <div class="button-area">
+        <button onclick="showForm()">
+            Tambah Data Stok Baru
+        </button>
+    </div>
+
+    <!-- FORM TAMBAH DATA -->
+    <div class="form-box" id="formBox">
+        <input type="text" id="kodeLokasi" placeholder="Kode Lokasi">
+        <input type="text" id="kodeBarang" placeholder="Kode Barang">
+        <input type="text" id="namaBarang" placeholder="Nama Barang">
+        <input type="text" id="jenisBarang" placeholder="Jenis Barang">
+        <input type="text" id="edisi" placeholder="Edisi">
+        <input type="number" id="stok" placeholder="Stok">
+
+        <button onclick="tambahData()">
+            Simpan Data
+        </button>
+    </div>
+
+</div>
+
+<!-- FILE DATA -->
+<script src="data.js"></script>
+
+<script>
+
+// FETCH DATA
+async function fetchDataBahanAjar(){
+    return new Promise((resolve)=>{
+        resolve(dataBahanAjar);
+    });
+}
+
+// TAMPILKAN DATA
+async function tampilkanData(){
+
+    const data = await fetchDataBahanAjar();
+
+    const container = document.getElementById("stokContainer");
+
+    container.innerHTML = "";
+
+    data.forEach((item)=>{
+
+        container.innerHTML += `
+            <div class="card">
+                <img src="${item.cover}" alt="${item.namaBarang}">
+                
+                <div class="item">
+                    <span>Kode Lokasi:</span> ${item.kodeLokasi}
+                </div>
+
+                <div class="item">
+                    <span>Kode Barang:</span> ${item.kodeBarang}
+                </div>
+
+                <div class="item">
+                    <span>Nama Barang:</span> ${item.namaBarang}
+                </div>
+
+                <div class="item">
+                    <span>Jenis Barang:</span> ${item.jenisBarang}
+                </div>
+
+                <div class="item">
+                    <span>Edisi:</span> ${item.edisi}
+                </div>
+
+                <div class="item">
+                    <span>Stok:</span> ${item.stok}
+                </div>
+            </div>
+        `;
+    });
+
+}
+
+// TAMPILKAN FORM
+function showForm(){
+    const form = document.getElementById("formBox");
+
+    if(form.style.display === "block"){
+        form.style.display = "none";
+    }else{
+        form.style.display = "block";
+    }
+}
+
+// TAMBAH DATA BARU
+function tambahData(){
+
+    const newData = {
+        kodeLokasi: document.getElementById("kodeLokasi").value,
+        kodeBarang: document.getElementById("kodeBarang").value,
+        namaBarang: document.getElementById("namaBarang").value,
+        jenisBarang: document.getElementById("jenisBarang").value,
+        edisi: document.getElementById("edisi").value,
+        stok: document.getElementById("stok").value,
+        cover: "img/default.jpg"
+    };
+
+    // tambah ke array data.js
+    dataBahanAjar.push(newData);
+
+    tampilkanData();
+
+    document.getElementById("formBox").style.display = "none";
+}
+
+// LOAD DATA SAAT HALAMAN DIBUKA
+tampilkanData();
+
+</script>
+
+</body>
+</html>
